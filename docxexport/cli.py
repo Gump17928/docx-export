@@ -22,7 +22,7 @@ def cmd_doctor(_args) -> int:
 
 
 def cmd_env(_args) -> int:
-    """What this computer needs in its environment, as JSON for Setup-DocxEnv.ps1."""
+    """What this computer needs in its environment, as JSON."""
     toolchain = discover()
     pdflatex = toolchain.path("pdflatex")
     print(json.dumps({

@@ -104,7 +104,7 @@ def discover() -> Toolchain:
     path, version = _find_crossref()
     toolchain.tools["pandoc-crossref"] = Tool(
         "pandoc-crossref", path, version, True,
-        "Run: convert.cmd setup -DownloadTools   (or copy the bin folder from a working machine).")
+        "Unzip pandoc-crossref.exe into bin\\pandoc-crossref\\, or set DOCX_PANDOC_CROSSREF (README section 1).")
     path, version = _find_pdflatex()
     toolchain.tools["pdflatex"] = Tool("MiKTeX (pdflatex)", path, version, True,
                                        "Install MiKTeX (per-user is fine) and let it install missing packages on the fly.")

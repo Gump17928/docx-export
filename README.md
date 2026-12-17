@@ -27,22 +27,18 @@ Use the `tools\docx-export` folder (not the whole `tools` folder). This is the l
    Leave out `.venv\`, `bin\`, `build\`, `wheels\` and `docx-export.ini`: they are local state and git-ignored
    (a copied `.venv` would not work in a new location anyway).
 3. `git init`, `git add .`, commit, push. About 75 files go in.
-4. On any computer, after cloning or copying it: install MiKTeX and Python, then run
-   `convert.cmd setup -DownloadTools` and `convert.cmd selftest` (section 1).
+4. On any computer, after cloning or copying it: install MiKTeX, Python, Pandoc and pandoc-crossref, set up the
+   `.venv`, then run `convert.cmd selftest` (section 1, manual setup).
 
 Copying the whole `tools` folder also works (the `.gitignore` is inside `docx-export\`); every command is then
 `tools\docx-export\convert.cmd` and the repo has an extra folder level.
 
-What was tested: a copy of only this folder (no `.venv`, `bin`, `build` or `docx-export.ini`) in a fresh git repo.
-`setup -DownloadTools` built everything, `convert.cmd` with no reports gave a clear message, and `selftest`
-passed on the bundled full example.
-
 **On a new computer you still need**
-* **MiKTeX and Python 3.9 or newer**, installed. Setup does not install them. Python 3.9 itself is untested (3.12 is
-  what this was built and tested on); older than 3.9 will fail.
-* **Internet access once** for the Python packages and pandoc-crossref (or the offline `wheels\` + `bin\` folders,
-  section 1). MiKTeX also downloads missing LaTeX packages the first time.
-* **Pandoc**: installed, or unzipped into `bin\`; `-DownloadTools` fetches a portable copy if none is found.
+* **MiKTeX and Python 3.9 or newer**, installed. Python 3.9 itself is untested (3.12 is what this was built and
+  tested on); older than 3.9 will fail.
+* **Internet access once** for the Python packages (or an offline wheel folder, section 1). MiKTeX also downloads
+  missing LaTeX packages the first time.
+* **Pandoc and pandoc-crossref**: installed anywhere, or unzipped into `bin\` (section 1).
 * **Your reports**: copy `docx-export.example.ini` to `docx-export.ini` and list them (section 2), or pass a `.tex`
   path on the command line. The `docx-export.ini` in the original project points at `../../documents/...`, which
   does not exist elsewhere.
@@ -51,27 +47,47 @@ passed on the bundled full example.
 
 ---
 
-## 1. Quick start (new computer or fresh clone)
+## 1. Setup (manual, no PowerShell scripts, no admin rights)
 
-1. Install **MiKTeX** and **Python 3.9+** (per-user installs are fine; the Microsoft Store `python.exe` stub does
-   not count). Word is optional.
-2. `convert.cmd setup -DownloadTools` builds the `.venv` from the pinned `requirements.txt` and downloads
-   portable pandoc-crossref (and Pandoc, if none is installed) into `bin\`. Needs internet once.
-3. `convert.cmd selftest` converts the bundled sample and the bundled full example report and checks both
-   (a few minutes with Word; `--quick` is the small sample only). If anything fails, `convert.cmd doctor` shows
-   which tool was not found and how to fix it.
-4. Tell it which reports to convert (section 2), then run `convert.cmd`.
+Run these in a Command Prompt in this folder. Nothing here needs PowerShell or an execution-policy change.
 
-Offline machine: on a connected one run `convert.cmd setup -MakeWheelhouse`, then copy the `wheels\` and `bin\`
-folders along; setup installs from them automatically.
+**1. Install the programs** (per-user installs are fine): **MiKTeX** and **Python 3.9+** (the Microsoft Store
+`python.exe` stub does not count). **Pandoc** (any 3.x) and **pandoc-crossref** are either installed anywhere or
+unzipped as in step 3. Word is optional.
 
-`Setup-DocxEnv.ps1` can be dot-sourced (`. .\Setup-DocxEnv.ps1`) to map Pandoc, pandoc-crossref and MiKTeX into your
-own PowerShell session; `-PersistUserPath` keeps them in your user PATH. If your PC enforces "scripts must be
-signed" (AllSigned), that direct call is blocked; `convert.cmd` is not, because it runs the script text from memory.
+**2. Create the Python environment** (internet once):
+```
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+If `python` is not on PATH, use the full path to `python.exe`. Behind a proxy or offline: on a connected machine run
+`.venv\Scripts\python.exe -m pip download -r requirements.txt -d wheels`, copy `wheels\` over, then install with
+`.venv\Scripts\python.exe -m pip install --no-index --find-links wheels -r requirements.txt`.
 
-**Why PATH problems do not fail silently:** `docxexport/toolchain` finds every tool itself (override variable,
-`bin\`, PATH, standard install folders, registry), runs it to prove it works, and passes the result to every
-child process. Overrides: `DOCX_PANDOC`, `DOCX_PANDOC_CROSSREF`, `DOCX_MIKTEX_BIN`.
+**3. Pandoc and pandoc-crossref.** The tool looks for each one itself, in this order: the environment variable
+below, `bin\` in this folder (searched recursively), PATH, then the standard install folders. If yours are
+already installed in one of those places there is nothing to do. Otherwise either:
+* unzip them under `bin\` (any sub-folder): pandoc `https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip`,
+  pandoc-crossref `https://github.com/lierdakil/pandoc-crossref/releases/download/v0.3.26b/pandoc-crossref-Windows-X64.7z`
+  (the `.7z` opens with `tar -xf file.7z -C bin\pandoc-crossref` on Windows 10+, or with 7-Zip), or
+* point to the exact file, once, with a per-user variable (no admin; open a new Command Prompt afterwards):
+  ```
+  setx DOCX_PANDOC "C:\where\you\put\pandoc.exe"
+  setx DOCX_PANDOC_CROSSREF "C:\where\you\put\pandoc-crossref.exe"
+  setx DOCX_MIKTEX_BIN "C:\where\miktex\bin\x64"
+  ```
+  (`DOCX_MIKTEX_BIN` is the folder that holds `pdflatex.exe`.) Use `set` instead of `setx` for the current window only.
+
+A different Pandoc major.minor needs a matching pandoc-crossref (`doctor` warns).
+
+**4. Check:** `convert.cmd doctor` lists what was found and where. `convert.cmd selftest` converts the bundled
+sample and the bundled full example report and checks both (a few minutes with Word; `--quick` is the small
+sample only).
+
+**5.** Tell it which reports to convert (section 2), then run `convert.cmd`.
+
+Each tool found is run once to prove it works, and the result is passed to every child process, so a wrong PATH
+does not fail silently.
 
 **Package versions:** only the top-level Python packages are pinned (`requirements.txt`); their dependencies
 float. The unit tests also pass on the newest unpinned releases (checked when this was written), so a different
@@ -193,8 +209,7 @@ The code is split into small packages. Each has a docstring in its `__init__.py`
 what it depends on) and its own `tests\` folder. Lower layers never import higher ones; a test enforces it.
 
 ```
-convert.cmd            launcher; runs Setup-DocxEnv.ps1 -Quiet from memory (so signing policies cannot block it), then docx_export.py
-Setup-DocxEnv.ps1      finds a real Python, builds .venv from requirements.txt, optional downloads, session env
+convert.cmd            launcher; runs docx_export.py with the .venv Python (no PowerShell)
 docx_export.py         7-line entry point; calls docxexport.cli
 requirements.txt       pinned Python packages
 docx-export.example.ini  template for your settings (copy to docx-export.ini)
@@ -243,7 +258,7 @@ and fixes captions -> (5) Word updates fields and exports the comparison PDF -> 
 | Column widths / alignment from LaTeX column specs | `translate/tables.py` |
 | Which Word style a marker block gets | `word/filter.lua` (and the style in `STYLES`) |
 | Which tools/folders are searched | the `_find_*` functions in `toolchain/finders.py` |
-| Pinned versions | `requirements.txt`; Pandoc / pandoc-crossref versions at the top of `Setup-DocxEnv.ps1` |
+| Pinned versions | `requirements.txt`; the Pandoc / pandoc-crossref versions in the download links in section 1 |
 
 ### Tests
 
