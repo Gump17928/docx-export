@@ -1,0 +1,3 @@
+# pandoc-crossref: keep the caption itself bare; Pandoc's native-numbering writer adds "Table <SEQ>:".
+tableTemplate: "$$t$$"
+figureTemplate: "$$t$$"

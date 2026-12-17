@@ -1,0 +1,80 @@
+% !TeX program = pdflatex
+% analysis-of-alternatives.tex
+% Document ENG-RPT-01 - Analysis of Alternatives: On-Premises ML Platform
+%
+% Build (from this folder, plain pdfLaTeX; shared/intake-style.sty is a copy of the
+% engineering_doc_templates version, kept in this repo so it builds on its own):
+%   pdflatex -interaction=nonstopmode analysis-of-alternatives.tex
+%   pdflatex -interaction=nonstopmode analysis-of-alternatives.tex   (rerun for TOC/page refs)
+%
+% Static report (no fillable fields). Shares branding, page layout, cover page
+% and header/footer markings with the engineering intake template family via
+% intake-style.sty. Companion document: ENG-RPT-02 Business Justification.
+%
+% Main file: preamble, cover page, document control and the section list. Each
+% section is its own file in sections/ (edit those). Table column weights (Y{...})
+% in each table must sum to the number of Y columns so the table fills \textwidth.
+
+\documentclass[11pt]{article}
+
+\usepackage{../../shared/intake-style}
+\usepackage{../../shared/report-components}
+
+\SetDocIdentity{Analysis of Alternatives: On-Premises ML Platform}{ENG-RPT-01}{v0.4-draft}
+
+% Replace these placeholders once branding and markings are confirmed.
+\SetCompanyName{[Engineering Center Name]}
+\SetMarkingText{FOR OFFICIAL USE ONLY}
+
+\SetDocPurpose{%
+This report compares ways to provide a large-context, multi-user large
+language model (LLM) capability that can be used with Controlled Unclassified
+Information (CUI). It evaluates a proposed two-computer, on-premises design:
+Computer~1, a network-attached storage (NAS) and private-cloud server that
+hosts file shares, storage, software licensing and the LLM application tier;
+and Computer~2, one or two machine-learning (ML) nodes that serve the model
+and run fine-tuning, with the second node providing training capacity and
+backup. The report gives price points, hardware, sizing logic, resilience and
+growth options, risks and open items, so that a decision authority can choose
+a configuration. It is a draft for later formal publication; all prices and
+performance figures are planning estimates that must be replaced with vendor
+quotes and an on-site benchmark before any purchase.%
+}
+
+\begin{document}
+
+\CoverPage
+
+\TodoAnchor{aoa-ctrl}
+\ReportControlBlock{Draft}{v0.4}{2026-10-22}{\PH{Author}}{\PH{Intake Ref. No.}}{\PH{Recipients}}
+
+\RevisionHistory{%
+  v0.1 & \PH{Author} & 2026-10-14 & Initial AoA (large-budget tiers, single ML platform). \\
+  v0.2 & \PH{Author} & 2026-10-16 & Re-based to a \$15K--\$55K ML-server budget. \\
+  v0.3 & \PH{Author} & 2026-10-22 & Two-computer design (NAS + ML node[s]); dual-node training/backup option; multi-node growth path; LaTeX format. \\
+  v0.4 & \PH{Author} & 2026-10-22 & Sponsor answers: $\geq$20 named / 12 simultaneous users; archive retrieval and training; Node~B as optional second serving node; Autodesk/Bluebeam hosting; Dell sourcing; cloud fallback options. \\
+}
+
+\begin{ReportNote}{Estimates, not quotes}
+All prices, power, throughput and concurrency figures are planning-grade
+estimates (typically $\pm$25--40\%) based on public street pricing and published
+model characteristics. GPU, memory and disk prices are volatile. Items in
+\PH{brackets} are placeholders that still need a value. This document contains
+no CUI; verify that before adding project-specific detail.
+\end{ReportNote}
+
+\input{sections/00-items-to-complete-before-release}
+\input{sections/01-executive-summary}
+\input{sections/02-problem-statement-and-requirements}
+\input{sections/03-evaluation-criteria}
+\input{sections/04-alternatives-considered}
+\input{sections/05-proposed-system-concept}
+\input{sections/06-system-components-and-service-expectations}
+\input{sections/07-hardware-price-points-and-configurations}
+\input{sections/08-comparative-analysis}
+\input{sections/09-risk-assessment}
+\input{sections/10-implementation-roadmap}
+\input{sections/11-decision-requested-and-open-items}
+\input{sections/12-glossary-and-references}
+
+\end{document}

@@ -1,0 +1,10 @@
+# Local state: never commit these
+.venv/
+bin/
+build/
+wheels/
+__pycache__/
+*.pyc
+
+# Your own project settings (copy docx-export.example.ini to docx-export.ini)
+docx-export.ini
