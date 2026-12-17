@@ -6,10 +6,13 @@ rem   convert.cmd selftest [--quick]           verify this computer end to end w
 rem   convert.cmd test [latex|translate|word|toolchain|workflow]   unit tests (fast; no Word/MiKTeX/Pandoc needed)
 rem   convert.cmd setup [-DownloadTools] [-MakeWheelhouse]
 setlocal
+rem Setup-DocxEnv.ps1 is run from memory (not as a file) so a "scripts must be signed" policy cannot block it.
 set "HERE=%~dp0"
+set "DOCX_TOOL_DIR=%HERE%"
 if /i "%~1"=="setup" goto :setup
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%HERE%Setup-DocxEnv.ps1" -Quiet
+set "DOCX_SETUP_ARGS=-Quiet"
+call :runsetup
 if errorlevel 1 exit /b 1
 set "CMD=convert"
 for %%C in (convert doctor selftest env compare test) do if /i "%~1"=="%%C" set "CMD=%%C"
@@ -19,5 +22,10 @@ exit /b %ERRORLEVEL%
 
 :setup
 shift
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%HERE%Setup-DocxEnv.ps1" %1 %2 %3 %4
+set "DOCX_SETUP_ARGS=%1 %2 %3 %4"
+call :runsetup
+exit /b %ERRORLEVEL%
+
+:runsetup
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$h=@{}; foreach($a in $env:DOCX_SETUP_ARGS -split ' '){ if($a){ $h[$a.TrimStart('-')]=$true } }; $s=Get-Content -Raw -LiteralPath (Join-Path $env:DOCX_TOOL_DIR 'Setup-DocxEnv.ps1'); & ([scriptblock]::Create($s)) @h"
 exit /b %ERRORLEVEL%

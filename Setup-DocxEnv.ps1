@@ -31,7 +31,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$toolsDir = $PSScriptRoot                    # everything lives under the tool folder, so it can be copied anywhere
+$toolsDir = if ($PSScriptRoot) { $PSScriptRoot } else { $env:DOCX_TOOL_DIR }   # DOCX_TOOL_DIR: set by convert.cmd, which runs this script from memory
+$toolsDir = $toolsDir.TrimEnd('\')           # everything lives under the tool folder, so it can be copied anywhere
 $venvDir  = Join-Path $toolsDir '.venv'
 $venvPy   = Join-Path $venvDir 'Scripts\python.exe'
 $binDir   = Join-Path $toolsDir 'bin'

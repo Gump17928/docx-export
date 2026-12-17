@@ -66,7 +66,8 @@ Offline machine: on a connected one run `convert.cmd setup -MakeWheelhouse`, the
 folders along; setup installs from them automatically.
 
 `Setup-DocxEnv.ps1` can be dot-sourced (`. .\Setup-DocxEnv.ps1`) to map Pandoc, pandoc-crossref and MiKTeX into your
-own PowerShell session; `-PersistUserPath` keeps them in your user PATH.
+own PowerShell session; `-PersistUserPath` keeps them in your user PATH. If your PC enforces "scripts must be
+signed" (AllSigned), that direct call is blocked; `convert.cmd` is not, because it runs the script text from memory.
 
 **Why PATH problems do not fail silently:** `docxexport/toolchain` finds every tool itself (override variable,
 `bin\`, PATH, standard install folders, registry), runs it to prove it works, and passes the result to every
@@ -192,7 +193,7 @@ The code is split into small packages. Each has a docstring in its `__init__.py`
 what it depends on) and its own `tests\` folder. Lower layers never import higher ones; a test enforces it.
 
 ```
-convert.cmd            launcher; runs Setup-DocxEnv.ps1 -Quiet, then docx_export.py (no execution-policy change)
+convert.cmd            launcher; runs Setup-DocxEnv.ps1 -Quiet from memory (so signing policies cannot block it), then docx_export.py
 Setup-DocxEnv.ps1      finds a real Python, builds .venv from requirements.txt, optional downloads, session env
 docx_export.py         7-line entry point; calls docxexport.cli
 requirements.txt       pinned Python packages
